@@ -12,7 +12,7 @@ export const LIVE_REFUSED = "Live mode is not available in this lab. It is an of
 // The shell bar on every page, including while the lab is still loading (STANDALONE-UI-PATTERNS.md section 1): brand + mode,
 // the section pills, and the TopMenu. `catalog`, `onVertical` and `onReset` are absent until the lab has loaded. Rule 19: the
 // toggle is server-side (POST /api/mode); Real is disabled with the server's reason while it is unavailable, so a disabled
-// button sends nothing. The refusal text goes to `onNote`, which the page shows below the banner.
+// button sends nothing. The refusal text goes to `onNote`, which the page shows at the top of the page (the mode note).
 export default function Header({ catalog = null, onMock, onLive, modeInfo, present, onPresent, theme, onTheme, onVertical = null, onReset = null, talkActive = false, onTalk = null, onNote = () => {}, tabs = [], tab = null, onTab = () => {} }) {
   const customer = catalog?.customer || {};
   const realAvailable = modeInfo ? modeInfo.realAvailable !== false : null; // null = not known yet

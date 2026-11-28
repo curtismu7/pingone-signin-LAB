@@ -61,6 +61,7 @@ describe("Mock | Live toggle (every page)", () => {
 describe("presenter mode keys", () => {
   it("P toggles presenter mode, Esc leaves it", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     await user.keyboard("p");
     await waitFor(() => expect(present()).toBe(true));
     expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "true");
@@ -74,6 +75,7 @@ describe("presenter mode keys", () => {
 
   it("Ctrl, Cmd and Alt combinations and typing in a field are ignored", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     // Check after each key: three ignored toggles in a row used to end where they began and hide a removed guard.
     for (const mod of ["Control", "Meta", "Alt"]) {
       await user.keyboard(`{${mod}>}p{/${mod}}`);

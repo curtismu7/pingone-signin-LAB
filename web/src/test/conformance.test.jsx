@@ -106,7 +106,26 @@ describe("presenter mode (rules 2 and 3)", () => {
       await user.click(screen.getByRole("link", { name: new RegExp(tab) }));
       expect(screen.queryByTestId("mode-modal")).toBeNull();
       expect(screen.queryByTestId("banner")).toBeNull();
+      expect(screen.getByTestId("mode")).toHaveTextContent("MOCK: offline, no tenant"); // the small label stays on every tab
     }
+  });
+
+  it("while the modal is open it owns the keyboard: Esc closes only the modal, P does nothing, presenter mode stays on", async () => {
+    localStorage.setItem("psl.present", "1");
+    const user = await open("#/signin");
+    expect(document.documentElement.dataset.present).toBe("1");
+    expect(screen.getByTestId("mode-modal")).toBeInTheDocument();
+    await user.keyboard("p"); // would turn presenter mode off behind the modal
+    expect(document.documentElement.dataset.present).toBe("1");
+    expect(localStorage.getItem("psl.present")).toBe("1");
+    expect(screen.getByTestId("mode-modal")).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByTestId("mode-modal-ok")); // focus is on the Got it button: Esc used to fall through to the page handler
+    await user.keyboard("{Escape}");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    expect(document.documentElement.dataset.present).toBe("1"); // one Esc closed the modal only
+    expect(localStorage.getItem("psl.present")).toBe("1");
+    await user.keyboard("{Escape}"); // with the modal gone, Esc leaves presenter mode as before
+    expect(document.documentElement.dataset.present).toBeUndefined();
   });
 
   it("turning presenter mode on while on Raw moves to Sign in (Raw is hidden)", async () => {
@@ -129,6 +148,7 @@ describe("presenter mode (rules 2 and 3)", () => {
 
   it("keyboard next and previous step walk the diagram", async () => {
     const user = await open("#/diagram");
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     await user.click(screen.getByRole("button", { name: "Present" }));
     const caption = () => screen.getByTestId("caption").textContent;
     expect(screen.getByTestId("present-hint")).toBeInTheDocument();
@@ -159,6 +179,7 @@ describe("presenter mode (rules 2 and 3)", () => {
 
   it("Ctrl, Cmd and Alt with an arrow key do not step the diagram", async () => {
     const user = await open("#/diagram");
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     await user.click(screen.getByRole("button", { name: "Present" }));
     const caption = () => screen.getByTestId("caption").textContent;
     for (const mod of ["ctrlKey", "metaKey", "altKey"]) {

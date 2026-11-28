@@ -40,6 +40,7 @@ describe("shell", () => {
 
   it("arrow keys move between tabs", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     screen.getByRole("link", { name: /Sign in/ }).focus();
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("link", { name: /Step-up/ })).toHaveAttribute("aria-current", "page"));
