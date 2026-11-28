@@ -17,13 +17,13 @@ afterEach(cleanup);
 describe("shell", () => {
   it("says MOCK: offline, no tenant, and has the seven tabs", async () => {
     await open();
-    expect(screen.getByTestId("banner")).toHaveTextContent(/MOCK: offline, no tenant/);
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
     expect(screen.getByTestId("mode")).toHaveTextContent("MOCK: offline, no tenant");
     expect(within(screen.getByRole("navigation", { name: "Lab sections" })).getAllByRole("link").map((t) => t.textContent.replace(/^\d+\s*/, ""))).toEqual(["Sign in", "Step-up", "CIBA", "Passkey", "Scenarios", "Diagram", "Raw", "Talk track"]);
     expect(screen.getByRole("link", { name: /Sign in/ })).toHaveAttribute("aria-current", "page");
   });
 
-  it("shell bar first (brand, mode, section pills, TopMenu), then main with the banner as its first child", async () => {
+  it("shell bar first (brand, mode, section pills, TopMenu), then main, with no simulation banner in it", async () => {
     await open();
     const bar = document.querySelector("header.shell-bar");
     expect(bar).not.toBeNull();
@@ -33,7 +33,8 @@ describe("shell", () => {
     expect(bar.querySelector("[data-testid=top-menu]")).toHaveClass("shell-right");
     const main = screen.getByRole("main");
     expect(bar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(main.firstElementChild).toBe(screen.getByTestId("banner"));
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(main.querySelector(":scope > .banner")).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 

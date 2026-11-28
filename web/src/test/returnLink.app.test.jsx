@@ -36,15 +36,15 @@ describe("return link", () => {
     for (const [h, f] of pins) expect(createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex"), f).toBe(h);
   });
 
-  it("?from=customer-agent: banner first, strip right below, header Back in the shell bar", async () => {
+  it("?from=customer-agent: strip first in main, header Back in the shell bar", async () => {
     window.history.replaceState(null, "", "/?from=customer-agent&uc=UC-LOGIN&vertical=banking#/signin");
     render(<App />);
     await screen.findByTestId("reset-note"); // the lab has loaded (the shell bar is there while loading too)
     const note = screen.getByRole("note", NOTE);
     expect(note.textContent).toContain("UC-LOGIN");
-    expect(screen.getByTestId("banner").nextElementSibling).toBe(note);
+    expect(note.previousElementSibling).toBeNull();
     expect(document.querySelector("header.shell-bar .shell-right button.return-link--header")).not.toBeNull(); // header Back in the shell bar TopMenu
-    expect(document.querySelector("main").firstElementChild).toBe(screen.getByTestId("banner")); // shell bar first, then main with the banner first
+    expect(document.querySelector("main").firstElementChild).toBe(note); // shell bar first, then main with the strip first (no banner)
     expect(screen.getAllByRole("button", { name: /Back to Customer Agent LAB/ })).toHaveLength(2);
   });
 

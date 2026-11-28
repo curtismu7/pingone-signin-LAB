@@ -117,21 +117,19 @@ test('tour of every tab: zero console errors and no page errors', async ({ page,
   expect(consoleErrors).toEqual([]);
 });
 
-test('presenter mode: large text, raw panes hidden, banner still visible, arrow keys step the diagram', async ({ page }) => {
+test('presenter mode: large text, raw panes hidden, arrow keys step the diagram', async ({ page }) => {
   await page.goto('/#/signin');
   const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
   const normal = await size();
   await page.getByRole('button', { name: 'Present' }).click();
   expect(await size()).toBeGreaterThan(normal);
-  await expect(page.getByTestId('banner')).toBeVisible();
-  await expect(page.getByTestId('banner')).toContainText('MOCK: offline, no tenant');
+  await expect(page.getByTestId('mode')).toContainText('MOCK: offline, no tenant');
   await expect(page.getByRole('link', { name: /Raw/ })).toBeHidden();
   await page.getByRole('button', { name: /Open the flow/ }).click();
   await expect(page.getByTestId('flow-status')).toContainText('USERNAME_PASSWORD_REQUIRED');
   await expect(page.getByRole('region', { name: 'Trace' })).toBeHidden();
   await shot(page, '10-presenter-signin');
   await page.getByRole('link', { name: /Diagram/ }).click();
-  await expect(page.getByTestId('banner')).toBeVisible();
   await page.locator('body').click({ position: { x: 1, y: 1 } });
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('caption')).toContainText('Step 1 of 7');
@@ -140,7 +138,6 @@ test('presenter mode: large text, raw panes hidden, banner still visible, arrow 
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByTestId('caption')).toContainText('Step 2 of 7');
   await page.getByRole('link', { name: /Talk track/ }).click();
-  await expect(page.getByTestId('banner')).toBeVisible();
   await expect(page.locator('.talk')).toContainText('npm run doctor');
   await page.getByRole('button', { name: 'Present' }).click();
   await expect(page.getByRole('link', { name: /Raw/ })).toBeVisible();

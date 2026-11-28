@@ -15,14 +15,14 @@ afterEach(cleanup);
 const present = () => document.documentElement.dataset.present === "1";
 
 describe("Mock | Live toggle (every page)", () => {
-  it("is in the header on every tab, Mock is pressed, and the banner and the mode say mock", async () => {
+  it("is in the header on every tab, Mock is pressed, and the modal and the mode say mock", async () => {
     const user = await open();
     for (const [id, label] of TABS) {
       await user.click(screen.getByRole("link", { name: new RegExp(label) }));
       await waitFor(() => expect(screen.getByRole("link", { name: new RegExp(label) })).toHaveAttribute("aria-current", "page"));
       expect(screen.getByTestId("top-menu")).toBeInTheDocument();
       expect(screen.getByTestId("mode")).toHaveTextContent("MOCK: offline, no tenant");
-      expect(screen.getByTestId("banner")).toHaveAttribute("data-state", "mock");
+      expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
       expect(id).toBeTruthy();
     }
   });
@@ -40,7 +40,7 @@ describe("Mock | Live toggle (every page)", () => {
     const real = screen.getByTestId("mode-real");
     expect(real.disabled).toBe(true);
     expect(screen.getByTestId("mode")).toHaveTextContent("MOCK: offline, no tenant");
-    expect(screen.getByTestId("banner")).toHaveTextContent(/MOCK: offline, no tenant/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/MOCK/);
     for (const [id, label] of TABS) { await user.click(screen.getByRole("link", { name: new RegExp(label) })); await waitFor(() => expect(screen.getByRole("link", { name: new RegExp(label) })).toHaveAttribute("aria-current", "page")); }
     expect(fake.state.calls.some((c) => c.path === "/api/mode")).toBe(false);
   });
@@ -59,11 +59,10 @@ describe("Mock | Live toggle (every page)", () => {
 });
 
 describe("presenter mode keys", () => {
-  it("P toggles presenter mode, Esc leaves it, and the banner stays", async () => {
+  it("P toggles presenter mode, Esc leaves it", async () => {
     const user = await open();
     await user.keyboard("p");
     await waitFor(() => expect(present()).toBe(true));
-    expect(screen.getByTestId("banner")).toBeVisible();
     expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "true");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(present()).toBe(false));

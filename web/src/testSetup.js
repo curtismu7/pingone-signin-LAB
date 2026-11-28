@@ -1,5 +1,6 @@
 import { webcrypto } from "node:crypto";
 import "@testing-library/jest-dom/vitest";
+import { afterEach } from "vitest";
 import { configure } from "@testing-library/react";
 
 // The default 1 s waitFor limit is too short on a busy machine; the app is heavier than that to render in jsdom.
@@ -26,3 +27,6 @@ if (typeof globalThis.localStorage?.clear !== "function") {
 
 // jsdom's crypto has no subtle; the page uses WebCrypto for PKCE.
 Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
+
+// The Real-or-mock modal is dismissed once per browser session: every test starts with it showing again.
+afterEach(() => { try { sessionStorage.clear(); } catch { /* none */ } });

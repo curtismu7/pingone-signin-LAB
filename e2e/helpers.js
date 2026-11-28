@@ -16,6 +16,10 @@ export const test = base.extend({
   },
 });
 test.beforeEach(async ({ request }) => { expect((await request.post('/api/reset', { data: {} })).ok()).toBeTruthy(); });
+// The Real-or-mock modal opens on every fresh session and would cover the page: every test's page starts with it already dismissed (init script, so a goto to
+// another origin on the same page is covered too). The modal's own test opts out with `freshSession`.
+export const dismissModal = () => { try { sessionStorage.setItem('psl-mode-seen-mock', '1'); sessionStorage.setItem('psl-mode-seen-real', '1'); } catch { /* blocked */ } };
+test.beforeEach(async ({ page }, testInfo) => { if (!testInfo.title.includes('[fresh session]')) await page.addInitScript(dismissModal); });
 
 export const noUnexpectedErrors = (errors, { allowResourceFailures = false } = {}) => errors.filter((e) => !(allowResourceFailures && /Failed to load resource/.test(e)));
 export const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });

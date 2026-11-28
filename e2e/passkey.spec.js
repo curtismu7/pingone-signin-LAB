@@ -27,7 +27,7 @@ test('this browser\'s passkey (CDP virtual authenticator) on localhost: register
   });
   await page.goto(`http://localhost:${PORT}/#/passkey`);
   await expect(page.getByTestId('auth-browser')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('banner')).toContainText('MOCK');
+  await expect(page.getByTestId('mode')).toContainText('MOCK');
   await page.getByRole('button', { name: 'Get registration options' }).click();
   await expect(page.getByLabel('registration options', { exact: true })).toContainText('rp.idlocalhost');
   await ceremony(page);

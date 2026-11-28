@@ -16,7 +16,7 @@ Catalog note: `A11` (the pi.flow native sign-in kit) is this lab's catalog id. `
 
 **Real shapes versus lab inventions.** The shared pi.flow shapes follow what the owner saw on a real PingOne run on 2026-10-30 (recorded in `pingone-LAB`): a good password ends in the status `COMPLETED`, the code is fetched by `GET /as/resume?flowId=`, and a wrong password is a `400` with `details[].code` `INVALID_CREDENTIALS`. Everything else here is this lab's own invention and labelled as such in the UI trace and in `docs/architecture.md`: the lockout rule, the passcode `424242`, the cookie rotating on every step, the `mock:single` and `mock:multi` acr names, the step-up demand and the CIBA mock phone.
 
-The banner above every tab says the same, also in presenter mode.
+The page opens on a MOCK modal that says the same (one dismissal per browser session, never a banner on the tabs); the mode label `MOCK: offline, no tenant` stays beside the title on every tab, also in presenter mode.
 
 ### What it shows
 
@@ -58,7 +58,7 @@ Login is pi.flow **only**. An authorize request without `response_mode=pi.flow` 
 
 **Trap: the RP ID must match the page's domain.** A passkey is bound to the rp.id it was made for. A passkey made for another domain (another app, a FIDO policy with a different Relying Party ID, another hostname) is refused by the browser and never offered, and an IP address is never a valid RP ID. If the FIDO policy's RP ID is not the sign-in page's domain or a parent of it, the FIDO2 step fails. The UI says the same on the Real card.
 
-**Presenter mode** (the Present button, or P; Esc leaves it; Ctrl, Cmd and Alt combinations are ignored, and so is typing in a field): large text, the Raw tab, the trace panes and the raw tokens are hidden, the simulation banner stays, and on the Diagram tab the Right and Left arrow keys (or Page Down and Page Up) step through the flow.
+**Presenter mode** (the Present button, or P; Esc leaves it; Ctrl, Cmd and Alt combinations are ignored, and so is typing in a field): large text, the Raw tab, the trace panes and the raw tokens are hidden, the mode label stays beside the title, and on the Diagram tab the Right and Left arrow keys (or Page Down and Page Up) step through the flow.
 
 **Workspace id**: `SIGNIN_WORKSPACE` (default `default`, must match `[a-z0-9-]{1,32}`). One server process is one workspace: its mock state (flows, codes, CIBA requests, lockouts, token key), its data directory (`SIGNIN_DATA_DIR/<id>/`, only when set) and its trace sink (`GET /api/trace`, the last 500 hops) are private to it; a request cannot choose the workspace (`GET /api/workspace` names it).
 
@@ -132,7 +132,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The header has a **Mock | Live** toggle on every page (also while the lab is loading), the mode (`MOCK: offline, no tenant`) beside the title, and the simulation banner above it. Mock is the default and the only mode: pressing **Live** shows an honest message (there is no live mode and no tenant connection) and leaves the page in Mock; pressing **Mock** clears it. Nothing else changes with the toggle.
+The header has a **Mock | Live** toggle on every page (also while the lab is loading), the mode (`MOCK: offline, no tenant`) beside the title; the page opens on a MOCK modal. Mock is the default and the only mode: pressing **Live** shows an honest message (there is no live mode and no tenant connection) and leaves the page in Mock; pressing **Mock** clears it. Nothing else changes with the toggle.
 
 ## Health, doctor and reset
 
