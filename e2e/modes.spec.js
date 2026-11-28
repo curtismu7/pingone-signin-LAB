@@ -55,16 +55,19 @@ test('action buttons keep focus when they are not ready: aria-disabled, not disa
   await expect(page.getByTestId('flow-status')).not.toContainText('COMPLETED');
 });
 
-test('[fresh session] the page opens on a MOCK modal, Got it closes it, a reload in the same session does not bring it back, and there is no banner', async ({ page }) => {
-  await page.goto('/#/signin');
-  const modal = page.getByTestId('mode-modal');
-  await expect(modal).toBeVisible();
-  await expect(modal).toHaveAttribute('data-mode', 'mock');
-  await expect(modal).toContainText('not a copy of PingOne');
-  await expect(page.getByTestId('banner')).toHaveCount(0);
-  await page.getByTestId('mode-modal-ok').click();
-  await expect(modal).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole('link', { name: /Sign in/ })).toBeVisible();
-  await expect(page.getByTestId('mode-modal')).toHaveCount(0);
+test.describe('fresh session', () => {
+  test.use({ freshSession: true });
+  test('the page opens on a MOCK modal, Got it closes it, a reload in the same session does not bring it back, and there is no banner', async ({ page }) => {
+    await page.goto('/#/signin');
+    const modal = page.getByTestId('mode-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAttribute('data-mode', 'mock');
+    await expect(modal).toContainText('not a copy of PingOne');
+    await expect(page.getByTestId('banner')).toHaveCount(0);
+    await page.getByTestId('mode-modal-ok').click();
+    await expect(modal).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('link', { name: /Sign in/ })).toBeVisible();
+    await expect(page.getByTestId('mode-modal')).toHaveCount(0);
+  });
 });

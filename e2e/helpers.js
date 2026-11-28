@@ -7,7 +7,13 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
 // Every test starts from a clean lab and collects console errors and uncaught page errors.
 // Chrome logs every 4xx fetch as a console "error" (Failed to load resource). Tests that refuse on purpose list the statuses they expect.
+// The Real-or-mock modal opens on every fresh session and would cover the page: every test's context starts with it already dismissed (an init script, so a goto to
+// another origin, such as localhost, is covered too). It is a fixture, not a hook: a hook declared in this shared file attaches to the first spec file only.
+// The modal's own test opts out with test.use({ freshSession: true }).
+export const dismissModal = () => { try { sessionStorage.setItem('psl-mode-seen-mock', '1'); sessionStorage.setItem('psl-mode-seen-real', '1'); } catch { /* blocked */ } };
 export const test = base.extend({
+  freshSession: [false, { option: true }],
+  context: async ({ context, freshSession }, use) => { if (!freshSession) await context.addInitScript(dismissModal); await use(context); },
   consoleErrors: async ({ page }, use) => {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -16,10 +22,6 @@ export const test = base.extend({
   },
 });
 test.beforeEach(async ({ request }) => { expect((await request.post('/api/reset', { data: {} })).ok()).toBeTruthy(); });
-// The Real-or-mock modal opens on every fresh session and would cover the page: every test's page starts with it already dismissed (init script, so a goto to
-// another origin on the same page is covered too). The modal's own test opts out with `freshSession`.
-export const dismissModal = () => { try { sessionStorage.setItem('psl-mode-seen-mock', '1'); sessionStorage.setItem('psl-mode-seen-real', '1'); } catch { /* blocked */ } };
-test.beforeEach(async ({ page }, testInfo) => { if (!testInfo.title.includes('[fresh session]')) await page.addInitScript(dismissModal); });
 
 export const noUnexpectedErrors = (errors, { allowResourceFailures = false } = {}) => errors.filter((e) => !(allowResourceFailures && /Failed to load resource/.test(e)));
 export const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
