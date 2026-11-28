@@ -161,6 +161,7 @@ describe("Sign in tab", () => {
   });
 
   it("nothing is focused on first load, so the skip link is the first Tab stop", async () => {
+    sessionStorage.setItem("psl-mode-seen-mock", "1"); // the open Real-or-mock modal would hold the focus on Got it; this is the page after it was dismissed
     const user = await open();
     expect(document.activeElement).toBe(document.body);
     await user.tab();
