@@ -127,6 +127,7 @@ describe("Sign in tab", () => {
 
   it("flow status changes are announced in an aria-live region and focus moves to the next input", async () => {
     const user = await open();
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     expect(screen.getByTestId("flow-status")).toHaveAttribute("aria-live", "polite");
     await user.click(screen.getByRole("button", { name: /Open the flow/ }));
     await waitFor(() => expect(screen.getByLabelText("Username")).toHaveFocus());
@@ -161,6 +162,7 @@ describe("Sign in tab", () => {
   });
 
   it("nothing is focused on first load, so the skip link is the first Tab stop", async () => {
+    sessionStorage.setItem("psl-mode-seen-mock", "1"); // the open Real-or-mock modal would hold the focus on Got it; this is the page after it was dismissed
     const user = await open();
     expect(document.activeElement).toBe(document.body);
     await user.tab();

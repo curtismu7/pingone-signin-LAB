@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: Real-or-mock modal
+
+- The page opens on the shared Real-or-mock modal (MOCK; this lab has one mode), vendored byte for byte from AI-DEMO-Standalone `shared/mode-modal` and pinned by a test. It replaces the red simulation banner; the mode label `MOCK: offline, no tenant` stays beside the title.
+
 ## Unreleased: verification mark in the header
 
 - The header shows this lab's own Verified / In progress mark from the demo shelf, through the shared `VerifyMark` (vendored byte for byte from AI-DEMO-Standalone `shared/verify-mark`, pinned by a test). It sits inside the top menu, after the controls, and reads the same `GET /api/shelf` call the Shelf button makes (with the page's `traceparent`). It shows nothing when the lab is opened on its own port, when the shelf has no mark for it, or when the shelf is unreachable.

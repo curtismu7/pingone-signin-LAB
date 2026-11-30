@@ -73,15 +73,15 @@ describe("traceparent on every hop (rule 14)", () => {
 });
 
 describe("presenter mode (rules 2 and 3)", () => {
-  it("large text and no raw panes, the simulation banner stays, and the setting is remembered", async () => {
+  it("large text and no raw panes, there is no banner, and the setting is remembered", async () => {
     const user = await open("#/signin");
     const btn = screen.getByRole("button", { name: "Present" });
     expect(btn).toHaveAttribute("aria-pressed", "false");
     await user.click(btn);
     expect(document.documentElement.dataset.present).toBe("1");
     expect(btn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("banner")).toHaveTextContent(/MOCK: offline, no tenant/);
-    expect(screen.getByTestId("banner").closest("[data-dev-only]")).toBeNull();
+    expect(screen.queryByTestId("banner")).toBeNull();
+    expect(screen.getByTestId("mode-modal").closest("[data-dev-only]")).toBeNull();
     expect(screen.getByTestId("mode")).toBeInTheDocument();
     // everything the CSS hides in presenter mode is marked: the Raw tab, the trace pane, the raw tokens
     expect(screen.getByRole("link", { name: /Raw/ })).toHaveAttribute("data-dev-only");
@@ -92,14 +92,40 @@ describe("presenter mode (rules 2 and 3)", () => {
     expect(document.documentElement.dataset.present).toBeUndefined();
   });
 
-  it("the banner is there on every tab, in presenter mode too", async () => {
+  it("the modal says MOCK with the honesty line, closes on Got it and stays away on every tab, in presenter mode too; there is no banner", async () => {
     const user = await open("#/signin");
+    const modal = screen.getByTestId("mode-modal");
+    expect(modal).toHaveTextContent(/MOCK/);
+    expect(modal).toHaveTextContent(/simulation of how a sign-in behaves, not a copy of PingOne/);
+    expect(modal).toHaveTextContent(/fictional/);
+    expect(modal).toHaveTextContent(/nothing leaves this machine/);
+    expect(modal).toHaveTextContent(/There is no live mode/);
+    await user.click(screen.getByTestId("mode-modal-ok"));
     await user.click(screen.getByRole("button", { name: "Present" }));
     for (const tab of ["Sign in", "Step-up", "CIBA", "Passkey", "Scenarios", "Diagram", "Talk track"]) {
       await user.click(screen.getByRole("link", { name: new RegExp(tab) }));
-      expect(screen.getByTestId("banner")).toBeVisible();
-      expect(screen.getByTestId("banner")).toHaveTextContent(/fictional/);
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
+      expect(screen.queryByTestId("banner")).toBeNull();
+      expect(screen.getByTestId("mode")).toHaveTextContent("MOCK: offline, no tenant"); // the small label stays on every tab
     }
+  });
+
+  it("while the modal is open it owns the keyboard: Esc closes only the modal, P does nothing, presenter mode stays on", async () => {
+    localStorage.setItem("psl.present", "1");
+    const user = await open("#/signin");
+    expect(document.documentElement.dataset.present).toBe("1");
+    expect(screen.getByTestId("mode-modal")).toBeInTheDocument();
+    await user.keyboard("p"); // would turn presenter mode off behind the modal
+    expect(document.documentElement.dataset.present).toBe("1");
+    expect(localStorage.getItem("psl.present")).toBe("1");
+    expect(screen.getByTestId("mode-modal")).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByTestId("mode-modal-ok")); // focus is on the Got it button: Esc used to fall through to the page handler
+    await user.keyboard("{Escape}");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    expect(document.documentElement.dataset.present).toBe("1"); // one Esc closed the modal only
+    expect(localStorage.getItem("psl.present")).toBe("1");
+    await user.keyboard("{Escape}"); // with the modal gone, Esc leaves presenter mode as before
+    expect(document.documentElement.dataset.present).toBeUndefined();
   });
 
   it("turning presenter mode on while on Raw moves to Sign in (Raw is hidden)", async () => {
@@ -122,6 +148,7 @@ describe("presenter mode (rules 2 and 3)", () => {
 
   it("keyboard next and previous step walk the diagram", async () => {
     const user = await open("#/diagram");
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     await user.click(screen.getByRole("button", { name: "Present" }));
     const caption = () => screen.getByTestId("caption").textContent;
     expect(screen.getByTestId("present-hint")).toBeInTheDocument();
@@ -152,6 +179,7 @@ describe("presenter mode (rules 2 and 3)", () => {
 
   it("Ctrl, Cmd and Alt with an arrow key do not step the diagram", async () => {
     const user = await open("#/diagram");
+    await user.click(screen.getByTestId("mode-modal-ok")); // the open modal owns the keyboard
     await user.click(screen.getByRole("button", { name: "Present" }));
     const caption = () => screen.getByTestId("caption").textContent;
     for (const mod of ["ctrlKey", "metaKey", "altKey"]) {
@@ -202,7 +230,7 @@ describe("customer.config in the page (rule 12)", () => {
     expect(document.querySelectorAll("#customer-brand")).toHaveLength(1);
     expect(screen.getByTestId("customer-name")).toHaveTextContent("for Contoso Air");
     expect(document.title).toBe("Contoso Air: PingOne Sign-in LAB (mock)");
-    expect(screen.getByTestId("banner")).toHaveTextContent(/MOCK: offline, no tenant/); // branding never hides the simulation banner
+    expect(screen.getByTestId("mode")).toHaveTextContent(/MOCK: offline, no tenant/); // branding never hides the mode label
   });
 
   it("with no customer config the page uses the default theme and title, and nothing is injected", async () => {

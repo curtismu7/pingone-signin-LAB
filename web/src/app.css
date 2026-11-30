@@ -3,7 +3,7 @@
    (status tokens), always with a word beside the colour. */
 html { overflow-x: hidden; }
 body { overflow-wrap: anywhere; }
-/* Page frame (STANDALONE-UI-PATTERNS.md section 3): <main> is one centred 1100px column; the simulation banner is its first child. */
+/* Page frame (STANDALONE-UI-PATTERNS.md section 3): <main> is one centred 1100px column. */
 .page { max-width: 2200px; margin: 0 auto; padding: 4px 0 32px; }
 h2 { margin: 6px 0 4px; font-size: 24px; }
 h3 { margin: 0 0 8px; font-size: 16px; }
@@ -163,11 +163,10 @@ h2[data-n]::before { content: attr(data-n); display: inline-grid; place-items: c
 .talk { max-width: 52rem; }
 .talk__step { padding-left: 8px; border-left: 3px solid var(--accent); }
 
-/* Presenter mode: large text, no raw or developer panes (the Raw tab, traces, raw tokens). The simulation banner is never hidden. */
+/* Presenter mode: large text, no raw or developer panes (the Raw tab, traces, raw tokens). */
 :root[data-present="1"] body { font-size: 20px; }
 :root[data-present="1"] [data-dev-only] { display: none; }
 :root[data-present="1"] .split { grid-template-columns: minmax(0, 1fr); }
-:root[data-present="1"] .banner { font-size: 16px; }
 :root[data-present="1"] .claims th, :root[data-present="1"] .claims td { font-size: 16px; }
 
 /* Button step numbers: the order to press things. Decorative (aria-hidden), so button names do not change. */

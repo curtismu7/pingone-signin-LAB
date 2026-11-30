@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { getCatalog, getModeInfo, postMode, resetLab } from "./lib/api.js";
-import Banner from "./components/Banner.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import Header from "./components/Header.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
 import talkMd from "../../docs/talk-track.md?raw";
-// Opened from Customer Agent LAB (UC-LOGIN and UC-LEARN16 route here): strip below the banner + header Back only; nothing is preselected.
+// The Real-or-mock modal's line (shared/mode-modal). The old banner's facts: a simulation of behaviour, all fictional, nothing leaves the machine, no live mode.
+const MODE_LINES = { mock: "This is a simulation of how a sign-in behaves, not a copy of PingOne: every user, password, passcode, acr name and token is fictional, and nothing leaves this machine. There is no live mode." };
+// Opened from Customer Agent LAB (UC-LOGIN and UC-LEARN16 route here): strip below the page top + header Back only; nothing is preselected.
 import ReturnLink from "./return-link/ReturnLink.jsx";
 import SignInTab, { useLogin } from "./tabs/SignInTab.jsx";
 import StepUpTab, { useStepUp } from "./tabs/StepUpTab.jsx";
@@ -39,7 +41,7 @@ export default function App() {
   const [present, setPresent] = useState(() => read("psl.present", "0") === "1");
   const [theme, setTheme] = useState(() => (["light", "dark"].includes(read("psl.theme", "")) ? read("psl.theme", "") : "auto"));
   const [modeInfo, setModeInfo] = useState(null); // GET /api/info; null = not known yet
-  const [modeNote, setModeNote] = useState(""); // the Real refusal, shown below the banner
+  const [modeNote, setModeNote] = useState(""); // the Real refusal, shown at the top of the page
   useEffect(() => { getModeInfo().then((r) => setModeInfo(r.ok ? r.data : { realAvailable: false, realReason: null })).catch(() => {}); }, []);
   // Rule 19: the toggle is server-side. Mock is the only mode here, so switching is a POST that the server answers
   // (409 for Real, with the honest reason); the data is reloaded either way.
@@ -77,20 +79,21 @@ export default function App() {
 
   const head = { modeInfo, onMock: () => switchMode("mock"), onLive: () => switchMode("real"), onNote: setModeNote, present, onPresent: () => setPresentMode(!present), theme, onTheme: setThemePersist, talkActive: talkOpen, onTalk: () => setTalkOpen((v) => !v), tabs: TABS, tab: shownTab, onTab: (id) => { window.location.hash = `#/${id}`; } };
 
-  if (loadError) return <Frame head={head} modeNote={modeNote}><p className="alert" role="alert">Could not reach the lab server: {loadError}</p></Frame>;
-  if (!catalog) return <Frame head={head} modeNote={modeNote}><p className="muted" role="status">Loading the mock…</p></Frame>;
-  return <Shell catalog={catalog} flows={flows} setCatalog={setCatalog} tab={tab} shownTab={shownTab} theme={theme} present={present} head={head} modeNote={modeNote} />;
+  // One modal at the root, so it does not remount between the loading, error and loaded pages. The lab has one mode, Mock (Live is refused), so the mode is fixed.
+  const page = loadError ? <Frame head={head} modeNote={modeNote}><p className="alert" role="alert">Could not reach the lab server: {loadError}</p></Frame>
+    : !catalog ? <Frame head={head} modeNote={modeNote}><p className="muted" role="status">Loading the mock…</p></Frame>
+    : <Shell catalog={catalog} flows={flows} setCatalog={setCatalog} tab={tab} shownTab={shownTab} theme={theme} present={present} head={head} modeNote={modeNote} />;
+  return <>{page}<ModeModal mode="mock" lines={MODE_LINES} storageKey="psl-mode" /></>;
 }
 
 // The page frame for every state (STANDALONE-UI-PATTERNS.md sections 1-3): the shell bar first, then <main> in the centred
-// 1100px column, whose first child is the simulation banner; the hand-off strip and the Real refusal sit right below it.
+// 1100px column, whose first children are the hand-off strip and the Real refusal.
 function Frame({ head, modeNote, children }) {
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <Header {...head} />
       <main id="main" className="page" tabIndex={-1}>
-        <Banner />
         <ReturnLink app="pingone-signin" />
         {modeNote && <p className="mode-note" role="status" data-testid="mode-note">{modeNote}</p>}
         {children}
